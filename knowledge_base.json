@@ -1,0 +1,882 @@
+{
+  "title": "Выбор стратегии обучения для распознавания изолированных жестов РЖЯ",
+  "questions": {
+    "target_name": {
+      "text": "Как называется ваш целевой датасет?",
+      "kind": "text"
+    },
+    "goal": {
+      "text": "Какова основная цель эксперимента?",
+      "choices": {
+        "baseline": "Получить базовый результат обучения на целевых данных",
+        "transfer": "Перенести признаки на целевой датасет",
+        "joint": "Проверить совместное обучение на целевых и исходных данных",
+        "fast": "Быстро адаптировать готовую модель"
+      }
+    },
+    "target_labels": {
+      "text": "Проверены ли метки изолированных лексических жестов РЖЯ в целевом датасете?",
+      "choices": {
+        "verified": "Да, целевые классы выделены и метки проверены",
+        "issues": "Нужны исправления или разметка отсутствует",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "target_split": {
+      "text": "Как подготовлены целевые обучающая, валидационная и тестовая выборки?",
+      "choices": {
+        "verified": "Есть три выборки, исполнители между ними не пересекаются",
+        "shared_signers": "Хотя бы один исполнитель есть в нескольких выборках",
+        "missing": "Хотя бы одна выборка отсутствует или выделена случайно по роликам",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "target_overlap": {
+      "text": "Проверено ли отсутствие копий и производных одного ролика в разных целевых выборках?",
+      "choices": {
+        "clean": "Да, пересечений не обнаружено",
+        "possible": "Есть пересечения или обоснованные подозрения",
+        "unknown": "Проверка ещё не завершена"
+      }
+    },
+    "target_coverage": {
+      "text": "Представлен ли каждый целевой класс в обучении, валидации и тесте?",
+      "choices": {
+        "verified": "Да, покрытие классов проверено во всех трёх выборках",
+        "issues": "Нет, некоторых классов в отдельных выборках нет",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "target_input": {
+      "text": "Подтверждено ли, что целевые записи подходят для модели по качеству и формату её входа?",
+      "choices": {
+        "verified": "Да, видимость жестов и пригодность формата проверены",
+        "issues": "Нет, качество или представление нужно исправить",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "target_classes": {
+      "text": "Сколько целевых классов включено в эксперимент?",
+      "min": 1
+    },
+    "examples_per_class": {
+      "text": "Сколько размеченных обучающих роликов у наименее представленного целевого класса?",
+      "min": 0
+    },
+    "train_budget": {
+      "text": "Какое обучение укладывается в ваш вычислительный бюджет?",
+      "choices": {
+        "none": "Возможность обучения пока не подтверждена",
+        "head": "Могу обучить только классификационную голову",
+        "full": "Могу обучить или дообучить все слои на целевых данных",
+        "extended": "Могу проводить полное обучение, включая предобучение или совместное обучение на нескольких датасетах"
+      }
+    },
+    "time_budget_hours": {
+      "text": "Сколько часов вы готовы выделить на один экспериментальный запуск?",
+      "min": 1
+    },
+    "class_balance": {
+      "text": "Насколько различается число целевых обучающих записей между классами?",
+      "choices": {
+        "similar": "Число записей примерно одинаковое",
+        "imbalanced": "Некоторые классы представлены заметно хуже",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "target_shift": {
+      "text": "Отличаются ли предполагаемые условия съёмки от условий целевой обучающей выборки?",
+      "choices": {
+        "similar": "Условия похожи",
+        "different": "Есть заметные различия по камере, фону или ракурсу",
+        "unknown": "Условия использования ещё неизвестны"
+      }
+    },
+    "repeat_plan": {
+      "text": "Планируете ли вы повторить обучение несколько раз с разными seed?",
+      "choices": {
+        "yes": "Да, одинаковый набор seed для сравниваемых моделей",
+        "no": "Нет, пока планируется один запуск"
+      }
+    },
+    "source_count": {
+      "text": "Сколько исходных датасетов вы хотите рассмотреть для переноса или совместного обучения?",
+      "min": 0
+    },
+    "source_name": {
+      "text": "Как называется этот исходный датасет?",
+      "kind": "text"
+    },
+    "source_use": {
+      "text": "Подтверждено ли право использования и исключены ли пересечения по записям и исполнителям с целевой валидацией и тестом?",
+      "choices": {
+        "verified": "Да, право использования и отсутствие пересечений подтверждены",
+        "no_permission": "Право использования отсутствует",
+        "overlap": "Обнаружено или возможно пересечение",
+        "unknown": "Хотя бы одна проверка пока не завершена"
+      }
+    },
+    "source_input": {
+      "text": "Совместим ли формат исходных данных с входом выбранной модели?",
+      "choices": {
+        "ready": "Да, подходит без дополнительного преобразования",
+        "convertible": "Есть проверенное преобразование к нужному формату",
+        "incompatible": "Нет, подходящего преобразования нет",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "source_labels": {
+      "text": "Насколько пригодна разметка исходного датасета для обучения?",
+      "choices": {
+        "comparable": "Метки проверены, задачи распознавания близки",
+        "different": "Метки проверены, задача отличается и может использовать отдельную голову",
+        "unusable": "Метки непригодны или отсутствуют",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "source_domain": {
+      "text": "Насколько условия записи исходного датасета похожи на целевые?",
+      "choices": {
+        "close": "Условия похожи, например по ракурсу и качеству записи",
+        "different": "Условия заметно отличаются",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "source_diversity": {
+      "text": "Насколько разнообразны исполнители и условия записи исходного датасета?",
+      "choices": {
+        "wide": "Много исполнителей и разные условия съёмки",
+        "moderate": "Разнообразие заметно только по одному из двух признаков",
+        "narrow": "Исполнителей мало, условия съёмки похожи",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "source_preference": {
+      "text": "Как вы хотите организовать предобучение, если пригодны несколько датасетов?",
+      "choices": {
+        "best": "Взять один наиболее близкий и удобный источник",
+        "all": "Задействовать все пригодные источники",
+        "undecided": "Предпочтения нет"
+      }
+    },
+    "joint_protocol": {
+      "text": "Готов ли протокол совместного обучения на целевых и исходных данных?",
+      "choices": {
+        "verified": "Да, согласованы вход, выборки и головы для разных наборов меток",
+        "issues": "Нет, протокол требует доработки",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "checkpoint_state": {
+      "text": "Доступен ли вам файл обученных весов, который разрешено использовать?",
+      "choices": {
+        "ready": "Да, файл доступен",
+        "absent": "Нет",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "checkpoint_input": {
+      "text": "Совместимы ли готовые веса и энкодер с представлением входа целевых данных?",
+      "choices": {
+        "verified": "Да, архитектура и входное представление проверены",
+        "issues": "Нет, есть неподдерживаемые различия",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "checkpoint_overlap": {
+      "text": "Подтверждено ли, что в обучении готовой модели не использованы записи и исполнители целевой валидации и теста?",
+      "choices": {
+        "clean": "Да, происхождение весов и состав обучения проверены",
+        "possible": "Есть риск пересечений",
+        "unknown": "Пока неизвестно"
+      }
+    },
+    "checkpoint_domain": {
+      "text": "Насколько близка исходная задача готовой модели к вашей?",
+      "choices": {
+        "close": "Распознавание близких по типу жестов в похожих условиях",
+        "different": "Различаются тип жестового материала или условия съёмки",
+        "unknown": "Пока неизвестно"
+      }
+    }
+  },
+  "dialogue": [
+    { "ask": ["target_name", "goal", "target_labels"] },
+    {
+      "when": [["target_labels", "eq", "verified"]],
+      "ask": ["target_split", "target_overlap", "target_coverage", "target_input"]
+    },
+    {
+      "when": [
+        ["target_split", "eq", "verified"],
+        ["target_overlap", "eq", "clean"],
+        ["target_coverage", "eq", "verified"],
+        ["target_input", "eq", "verified"]
+      ],
+      "ask": ["target_classes", "examples_per_class"]
+    },
+    {
+      "when": [["target_classes", "ge", 2], ["examples_per_class", "ge", 1]],
+      "ask": ["train_budget"]
+    },
+    {
+      "when": [["train_budget", "ne", "none"]],
+      "ask": ["time_budget_hours", "class_balance", "target_shift", "repeat_plan"]
+    },
+    {
+      "when": [["goal", "eq", "fast"], ["train_budget", "ne", "none"]],
+      "ask": ["checkpoint_state"]
+    },
+    {
+      "when": [["goal", "eq", "fast"], ["checkpoint_state", "eq", "ready"]],
+      "ask": ["checkpoint_input", "checkpoint_overlap", "checkpoint_domain"]
+    },
+    {
+      "when": [["goal", "ne", "baseline"], ["train_budget", "eq", "extended"]],
+      "unless": [
+        ["goal", "eq", "fast"],
+        ["checkpoint_input", "eq", "verified"],
+        ["checkpoint_overlap", "eq", "clean"]
+      ],
+      "ask": ["source_count"]
+    },
+    {
+      "when": [["goal", "eq", "joint"], ["source_count", "ge", 1]],
+      "ask": ["joint_protocol"]
+    },
+    {
+      "when": [["source_count", "ge", 1]],
+      "repeat": "source_count",
+      "ask": ["source_name", "source_use", "source_input", "source_labels", "source_domain", "source_diversity"]
+    },
+    {
+      "when": [["goal", "eq", "transfer"], ["source_count", "ge", 2]],
+      "ask": ["source_preference"]
+    },
+    {
+      "when": [["goal", "ne", "baseline"], ["train_budget", "ne", "none"]],
+      "ask": ["checkpoint_state"]
+    },
+    {
+      "when": [["checkpoint_state", "eq", "ready"]],
+      "ask": ["checkpoint_input", "checkpoint_overlap", "checkpoint_domain"]
+    }
+  ],
+  "source_assessment": {
+    "name_parameter": "source_name",
+    "ready_attribute": "source_ready",
+    "attributes": [
+      {
+        "id": "source_use_ok",
+        "label": "Подтверждены право использования и отсутствие пересечений",
+        "scored": false,
+        "rules": [
+          { "when": [["source_use", "eq", "verified"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "source_representation_ok",
+        "label": "Подтверждена совместимость исходного представления",
+        "scored": false,
+        "rules": [
+          { "when": [["source_input", "eq", "ready"]], "weight": 1 },
+          { "when": [["source_input", "eq", "convertible"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "source_annotations_ok",
+        "label": "Проверена пригодность исходной разметки",
+        "scored": false,
+        "rules": [
+          { "when": [["source_labels", "eq", "comparable"]], "weight": 1 },
+          { "when": [["source_labels", "eq", "different"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "source_ready",
+        "label": "Исходный датасет пригоден для обучения",
+        "scored": false,
+        "rules": [
+          {
+            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "ready"], ["source_labels", "eq", "comparable"]],
+            "weight": 1
+          },
+          {
+            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "ready"], ["source_labels", "eq", "different"]],
+            "weight": 1
+          },
+          {
+            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "convertible"], ["source_labels", "eq", "comparable"]],
+            "weight": 1
+          },
+          {
+            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "convertible"], ["source_labels", "eq", "different"]],
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "id": "source_domain_fit",
+        "label": "Близость условий съёмки",
+        "rules": [
+          { "when": [["source_domain", "eq", "close"]], "weight": 2 }
+        ]
+      },
+      {
+        "id": "source_label_fit",
+        "label": "Пригодность разметки для целевой задачи",
+        "rules": [
+          { "when": [["source_labels", "eq", "comparable"]], "weight": 2 },
+          { "when": [["source_labels", "eq", "different"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "source_input_fit",
+        "label": "Совместимость формата входа",
+        "rules": [
+          { "when": [["source_input", "eq", "ready"]], "weight": 2 },
+          { "when": [["source_input", "eq", "convertible"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "source_variety",
+        "label": "Разнообразие исполнителей и условий",
+        "rules": [
+          { "when": [["source_diversity", "eq", "wide"]], "weight": 2 },
+          { "when": [["source_diversity", "eq", "moderate"]], "weight": 1 }
+        ]
+      }
+    ],
+    "issues": [
+      {
+        "attribute": "source_use_ok",
+        "text": "Подтвердите право использования и отсутствие пересечений с целевой валидацией и тестом."
+      },
+      {
+        "attribute": "source_representation_ok",
+        "text": "Проверьте совместимость входа или подготовьте проверенное преобразование."
+      },
+      {
+        "attribute": "source_annotations_ok",
+        "text": "Подготовьте и проверьте пригодную разметку."
+      }
+    ]
+  },
+  "attributes": [
+    {
+      "id": "target_ready",
+      "label": "Подтверждена пригодность целевых данных и разбиения",
+      "scored": false,
+      "rules": [
+        {
+          "when": [
+            ["target_labels", "eq", "verified"],
+            ["target_split", "eq", "verified"],
+            ["target_overlap", "eq", "clean"],
+            ["target_coverage", "eq", "verified"],
+            ["target_input", "eq", "verified"],
+            ["target_classes", "ge", 2],
+            ["examples_per_class", "ge", 1]
+          ],
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "transfer_allowed_by_goal",
+      "label": "Цель эксперимента допускает перенос",
+      "scored": false,
+      "rules": [
+        { "when": [["goal", "eq", "transfer"]], "weight": 1 },
+        { "when": [["goal", "eq", "joint"]], "weight": 1 },
+        { "when": [["goal", "eq", "fast"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "can_train_full",
+      "label": "Есть ресурсы для полного обучения на целевых данных",
+      "scored": false,
+      "rules": [
+        { "when": [["train_budget", "eq", "full"]], "weight": 1 },
+        { "when": [["train_budget", "eq", "extended"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "can_train_from_sources",
+      "label": "Есть ресурсы для обучения с исходными данными",
+      "scored": false,
+      "rules": [
+        { "when": [["train_budget", "eq", "extended"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "can_train_head",
+      "label": "Есть ресурсы для обучения линейной головы",
+      "scored": false,
+      "rules": [
+        { "when": [["train_budget", "eq", "head"]], "weight": 1 },
+        { "when": [["train_budget", "eq", "full"]], "weight": 1 },
+        { "when": [["train_budget", "eq", "extended"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "has_usable_source",
+      "label": "Подтверждён хотя бы один пригодный исходный датасет",
+      "scored": false,
+      "rules": [
+        { "when": [["usable_source_count", "ge", 1]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "has_multiple_sources",
+      "label": "Подтверждены два или более пригодных исходных датасета",
+      "scored": false,
+      "rules": [
+        { "when": [["usable_source_count", "ge", 2]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "can_train_jointly",
+      "label": "Подтверждён протокол совместного обучения с целевыми данными",
+      "scored": false,
+      "rules": [
+        { "when": [["joint_protocol", "eq", "verified"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "ready_checkpoint",
+      "label": "Подтверждена пригодность готовых весов",
+      "scored": false,
+      "rules": [
+        {
+          "when": [["checkpoint_state", "eq", "ready"], ["checkpoint_input", "eq", "verified"], ["checkpoint_overlap", "eq", "clean"]],
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "prefers_one_source",
+      "label": "Выбрано предобучение на одном источнике",
+      "scored": false,
+      "readiness": false,
+      "rules": [
+        { "when": [["source_preference", "eq", "best"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "prefers_multiple_sources",
+      "label": "Выбрано предобучение на нескольких источниках",
+      "scored": false,
+      "readiness": false,
+      "rules": [
+        { "when": [["source_preference", "eq", "all"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "prefers_fast_adaptation",
+      "label": "Выбрана быстрая адаптация готовой модели",
+      "scored": false,
+      "readiness": false,
+      "rules": [
+        { "when": [["goal", "eq", "fast"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "baseline_priority",
+      "label": "Приоритет базового обучения из случайных весов",
+      "rules": [
+        { "when": [["goal", "eq", "baseline"]], "weight": 2 },
+        { "when": [["target_classes", "ge", 100]], "weight": 1 },
+        { "when": [["target_classes", "ge", 200]], "weight": 2 }
+      ]
+    },
+    {
+      "id": "few_shot_priority",
+      "label": "Перенос при малом числе целевых примеров",
+      "rules": [
+        { "when": [["examples_per_class", "ge", 1], ["examples_per_class", "le", 5]], "weight": 1 },
+        { "when": [["examples_per_class", "eq", 1]], "weight": 2 }
+      ]
+    },
+    {
+      "id": "one_source_priority",
+      "label": "Предобучение на одном подходящем датасете",
+      "rules": [
+        { "when": [["usable_source_count", "eq", 1]], "weight": 2 },
+        { "when": [["source_preference", "eq", "best"]], "weight": 2 },
+        { "when": [["best_source_score", "ge", 6]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "multi_source_priority",
+      "label": "Использование нескольких исходных датасетов",
+      "rules": [
+        { "when": [["usable_source_count", "ge", 2]], "weight": 1 },
+        { "when": [["source_preference", "eq", "all"], ["usable_source_count", "ge", 2]], "weight": 2 }
+      ]
+    },
+    {
+      "id": "joint_training_priority",
+      "label": "Совместное использование исходных и целевых примеров",
+      "rules": [
+        { "when": [["goal", "eq", "joint"]], "weight": 2 }
+      ]
+    },
+    {
+      "id": "checkpoint_priority",
+      "label": "Переиспользование представлений готовой модели",
+      "rules": [
+        { "when": [["checkpoint_input", "eq", "verified"]], "weight": 1 },
+        { "when": [["checkpoint_domain", "eq", "close"]], "weight": 2 }
+      ]
+    },
+    {
+      "id": "head_only_priority",
+      "label": "Быстрая адаптация с обучением только головы",
+      "rules": [
+        { "when": [["goal", "eq", "fast"]], "weight": 2 },
+        { "when": [["time_budget_hours", "le", 2]], "weight": 2 },
+        { "when": [["train_budget", "eq", "head"]], "weight": 2 }
+      ]
+    },
+    {
+      "id": "full_adaptation_priority",
+      "label": "Настройка всего энкодера на целевых данных",
+      "rules": [
+        { "when": [["goal", "eq", "transfer"]], "weight": 2 },
+        { "when": [["checkpoint_domain", "eq", "different"]], "weight": 2 },
+        { "when": [["class_balance", "eq", "imbalanced"], ["examples_per_class", "ge", 5]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "shift_check_priority",
+      "label": "Проверка устойчивости при смене условий съёмки",
+      "rules": [
+        { "when": [["target_shift", "eq", "different"]], "weight": 2 },
+        { "when": [["target_shift", "eq", "unknown"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "repeated_comparison_priority",
+      "label": "Проверка результата на нескольких запусках",
+      "rules": [
+        { "when": [["repeat_plan", "eq", "yes"]], "weight": 2 },
+        { "when": [["class_balance", "eq", "imbalanced"]], "weight": 1 }
+      ]
+    },
+    {
+      "id": "frozen_feature_priority",
+      "label": "Проверка фиксированных признаков на небольшом словаре",
+      "rules": [
+        {
+          "when": [["checkpoint_domain", "eq", "close"], ["target_classes", "ge", 2], ["target_classes", "le", 20], ["examples_per_class", "ge", 10]],
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "name": "Базовое обучение с нуля",
+      "description": "Обучите модель на целевых данных со случайной инициализацией. Зафиксируйте разбиения по исполнителям и seed. Используйте macro-F1 на целевом тесте как базовый результат.",
+      "requires": [["target_ready", "eq", 1], ["can_train_full", "eq", 1]],
+      "supports": ["baseline_priority", "full_adaptation_priority", "shift_check_priority", "repeated_comparison_priority"]
+    },
+    {
+      "name": "Предобучение на одном исходном датасете и дообучение",
+      "description": "Предобучите энкодер на лучшем по критериям пригодном исходном датасете и дообучите модель на целевых классах. При разных классах замените классификационную голову. Сравните macro-F1 целевого теста с обучением с нуля при одинаковых разбиениях и seed.",
+      "sources": "best",
+      "preferred_when": [["prefers_one_source", "eq", 1]],
+      "requires": [
+        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_from_sources", "eq", 1], ["has_usable_source", "eq", 1]
+      ],
+      "supports": ["few_shot_priority", "one_source_priority", "full_adaptation_priority", "repeated_comparison_priority"]
+    },
+    {
+      "name": "Совместное предобучение на нескольких исходных датасетах и дообучение",
+      "description": "Предобучите общий энкодер на пригодных исходных датасетах, используя отдельные головы при разных классах. Затем дообучите модель на целевых данных. Сравните macro-F1 целевого теста с обучением с нуля при одинаковых разбиениях и seed.",
+      "sources": "all",
+      "preferred_when": [["prefers_multiple_sources", "eq", 1]],
+      "requires": [
+        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_from_sources", "eq", 1], ["has_multiple_sources", "eq", 1]
+      ],
+      "supports": ["few_shot_priority", "multi_source_priority", "full_adaptation_priority", "shift_check_priority", "repeated_comparison_priority"]
+    },
+    {
+      "name": "Совместное обучение с целевыми данными",
+      "description": "Обучите общий энкодер одновременно на целевых и пригодных исходных данных. При разных наборах классов используйте отдельные головы. Оцените целевую голову по macro-F1 на целевом тесте и сравните с обучением с нуля при одинаковых разбиениях и seed.",
+      "sources": "all",
+      "preferred_when": [["joint_training_priority", "eq", 2]],
+      "requires": [
+        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_from_sources", "eq", 1], ["has_usable_source", "eq", 1], ["can_train_jointly", "eq", 1]
+      ],
+      "supports": ["few_shot_priority", "multi_source_priority", "joint_training_priority", "shift_check_priority", "repeated_comparison_priority"]
+    },
+    {
+      "name": "Дообучение совместимых готовых весов",
+      "description": "Загрузите совместимые веса энкодера, установите новую классификационную голову и дообучите всю модель на целевых данных. Сравните macro-F1 целевого теста с обучением с нуля при одинаковых разбиениях и seed.",
+      "reuse_encoder": true,
+      "requires": [
+        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_full", "eq", 1], ["ready_checkpoint", "eq", 1]
+      ],
+      "supports": ["few_shot_priority", "checkpoint_priority", "full_adaptation_priority", "shift_check_priority", "repeated_comparison_priority"]
+    },
+    {
+      "name": "Замороженный энкодер и новая линейная голова",
+      "description": "Оставьте веса готового совместимого энкодера фиксированными и обучите линейную классификационную голову на целевых данных. Если доступен базовый запуск, сравните macro-F1 целевого теста при одинаковых разбиениях и seed.",
+      "reuse_encoder": true,
+      "preferred_when": [["prefers_fast_adaptation", "eq", 1]],
+      "requires": [
+        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_head", "eq", 1], ["ready_checkpoint", "eq", 1]
+      ],
+      "supports": ["checkpoint_priority", "head_only_priority", "frozen_feature_priority", "repeated_comparison_priority"]
+    },
+    {
+      "name": "Подготовка данных и ресурсов",
+      "description": "Проверьте целевые метки, пригодность входа и покрытие классов, выделите три выборки без пересечений по исполнителям и записям, подтвердите ресурс для обучения. Для переноса проверьте пригодность исходных датасетов или готовых весов.",
+      "supports": []
+    }
+  ],
+  "architecture_assessment": {
+    "questions": {
+      "architecture_help": {
+        "text": "Хотите получить совет по архитектуре модели?",
+        "choices": {
+          "yes": "Да",
+          "no": "Нет"
+        }
+      },
+      "architecture_input": {
+        "text": "В каком виде модель будет получать входную последовательность?",
+        "choices": {
+          "landmarks": "Координаты ключевых точек рук, лица или туловища",
+          "embeddings": "Подготовленные покадровые эмбеддинги",
+          "rgb": "RGB-видеокадры",
+          "undecided": "Тип входа ещё не выбран"
+        }
+      },
+      "sequence_length": {
+        "text": "Сколько кадров или временных токенов получает модель после подготовки типичной записи? Если пока неизвестно, введите 0.",
+        "min": 0
+      },
+      "motion_pattern": {
+        "text": "Какие признаки движения важны для различения жестов?",
+        "choices": {
+          "local": "Короткие движения и изменения в соседних кадрах",
+          "long": "Связь между отдалёнными фазами жеста",
+          "mixed": "И короткие движения, и связь между фазами",
+          "unknown": "Пока неизвестно"
+        }
+      },
+      "latency_goal": {
+        "text": "Насколько важна низкая задержка при распознавании?",
+        "choices": {
+          "strict": "Очень важна, нужно сократить время одного предсказания",
+          "balanced": "Важны и скорость, и качество",
+          "quality": "Приоритет качества, более долгий вывод допустим"
+        }
+      }
+    },
+    "dialogue": [
+      { "ask": ["architecture_help"] },
+      {
+        "when": [["architecture_help", "eq", "yes"], ["reuse_encoder", "eq", false]],
+        "ask": ["architecture_input"]
+      },
+      {
+        "when": [["architecture_input", "eq", "landmarks"]],
+        "ask": ["sequence_length"]
+      },
+      {
+        "when": [["architecture_input", "eq", "embeddings"]],
+        "ask": ["sequence_length"]
+      },
+      {
+        "when": [["architecture_input", "eq", "rgb"]],
+        "ask": ["sequence_length"]
+      },
+      {
+        "when": [["sequence_length", "ge", 2]],
+        "ask": ["motion_pattern", "latency_goal"]
+      }
+    ],
+    "attributes": [
+      {
+        "id": "can_choose_encoder",
+        "label": "План допускает выбор новой архитектуры",
+        "scored": false,
+        "rules": [
+          { "when": [["reuse_encoder", "eq", false]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "sequence_measured",
+        "label": "Тип и длина входной последовательности известны",
+        "scored": false,
+        "rules": [
+          { "when": [["sequence_length", "ge", 1]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "temporal_vectors_ready",
+        "label": "Подготовлена последовательность векторов для временного энкодера",
+        "scored": false,
+        "rules": [
+          { "when": [["architecture_input", "eq", "landmarks"], ["sequence_length", "ge", 2]], "weight": 1 },
+          { "when": [["architecture_input", "eq", "embeddings"], ["sequence_length", "ge", 2]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "rgb_experiment_ready",
+        "label": "Подготовлены RGB-видеоданные и ресурсы для видеотрансформера",
+        "scored": false,
+        "rules": [
+          {
+            "when": [
+              ["architecture_input", "eq", "rgb"],
+              ["sequence_length", "ge", 2],
+              ["target_input", "eq", "verified"],
+              ["train_budget", "eq", "extended"],
+              ["time_budget_hours", "ge", 4],
+              ["examples_per_class", "ge", 10]
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "id": "encoder_reuse_priority",
+        "label": "Сохранение формата и архитектуры готового энкодера",
+        "rules": [
+          { "when": [["reuse_encoder", "eq", true]], "weight": 2 }
+        ]
+      },
+      {
+        "id": "input_preparation_priority",
+        "label": "Уточнение формы и длины входной последовательности",
+        "rules": [
+          { "when": [["architecture_input", "eq", "undecided"]], "weight": 2 },
+          { "when": [["sequence_length", "eq", 0]], "weight": 2 }
+        ]
+      },
+      {
+        "id": "attention_length_priority",
+        "label": "Сокращение затрат внимания на длинном входе",
+        "rules": [
+          { "when": [["sequence_length", "ge", 129]], "weight": 2 }
+        ]
+      },
+      {
+        "id": "compact_temporal_priority",
+        "label": "Компактная обработка временной последовательности",
+        "rules": [
+          { "when": [["sequence_length", "ge", 2]], "weight": 1 },
+          { "when": [["sequence_length", "ge", 2], ["sequence_length", "le", 128]], "weight": 2 }
+        ]
+      },
+      {
+        "id": "local_motion_priority",
+        "label": "Извлечение локальных признаков движения",
+        "rules": [
+          { "when": [["motion_pattern", "eq", "local"]], "weight": 2 },
+          { "when": [["motion_pattern", "eq", "mixed"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "long_motion_priority",
+        "label": "Учёт связи между отдалёнными фазами",
+        "rules": [
+          { "when": [["motion_pattern", "eq", "long"]], "weight": 2 },
+          { "when": [["motion_pattern", "eq", "mixed"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "latency_priority",
+        "label": "Низкая задержка инференса",
+        "rules": [
+          { "when": [["latency_goal", "eq", "strict"]], "weight": 2 },
+          { "when": [["sequence_length", "ge", 1], ["goal", "eq", "fast"]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "light_model_priority",
+        "label": "Лёгкая контрольная модель при ограниченных данных или ресурсах",
+        "rules": [
+          { "when": [["sequence_length", "eq", 1]], "weight": 2 },
+          { "when": [["sequence_length", "ge", 1], ["examples_per_class", "le", 5]], "weight": 2 },
+          { "when": [["sequence_length", "ge", 1], ["train_budget", "eq", "full"]], "weight": 1 },
+          { "when": [["sequence_length", "ge", 1], ["time_budget_hours", "le", 2]], "weight": 2 },
+          { "when": [["architecture_input", "eq", "rgb"], ["sequence_length", "ge", 1], ["examples_per_class", "le", 9]], "weight": 1 },
+          { "when": [["architecture_input", "eq", "rgb"], ["sequence_length", "ge", 1], ["time_budget_hours", "le", 3]], "weight": 1 }
+        ]
+      },
+      {
+        "id": "rgb_signal_priority",
+        "label": "Использование пространственных и временных признаков RGB",
+        "rules": [
+          { "when": [["architecture_input", "eq", "rgb"]], "weight": 2 }
+        ]
+      },
+      {
+        "id": "video_model_budget_priority",
+        "label": "Ресурсы для пространственно-временной модели",
+        "rules": [
+          {
+            "when": [["architecture_input", "eq", "rgb"], ["train_budget", "eq", "extended"]],
+            "weight": 1
+          },
+          {
+            "when": [["architecture_input", "eq", "rgb"], ["time_budget_hours", "ge", 4], ["examples_per_class", "ge", 10]],
+            "weight": 2
+          }
+        ]
+      }
+    ],
+    "recommendations": [
+      {
+        "name": "Сохранить архитектуру готового энкодера",
+        "description": "Сохраните архитектуру, формат и нормализацию входа, временную дискретизацию и маски заполнения готового энкодера. Выполните выбранное дообучение или обучение новой головы. На прежнем разбиении по исполнителям зафиксируйте macro-F1, задержку и потребление памяти.",
+        "requires": [["encoder_reuse_priority", "eq", 2]],
+        "supports": ["encoder_reuse_priority"]
+      },
+      {
+        "name": "Компактный временной трансформер",
+        "description": "Подайте последовательность ключевых точек или покадровых эмбеддингов в небольшой Transformer Encoder. Добавьте информацию о порядке кадров и маскируйте дополненные токены. Сравните с простой моделью на прежнем разбиении по исполнителям по macro-F1, задержке и памяти.",
+        "requires": [["can_choose_encoder", "eq", 1], ["temporal_vectors_ready", "eq", 1]],
+        "supports": ["compact_temporal_priority", "long_motion_priority"]
+      },
+      {
+        "name": "Conv1D–Transformer",
+        "description": "Начните с временной свёртки Conv1D с ядром 3 по соседним кадрам, затем примените небольшой Transformer Encoder к полученной последовательности. Маскируйте дополненные позиции на входе и во внимании. Сравните с той же моделью без свёртки по macro-F1, задержке и памяти на прежнем разбиении.",
+        "requires": [["can_choose_encoder", "eq", 1], ["temporal_vectors_ready", "eq", 1]],
+        "supports": ["compact_temporal_priority", "local_motion_priority", "long_motion_priority"]
+      },
+      {
+        "name": "Оконный временной трансформер",
+        "description": "Разбейте длинную последовательность на перекрывающиеся окна и применяйте внимание внутри каждого окна. Для RGB сначала получите покадровые или короткие клиповые признаки. Объедините признаки окон темпоральной агрегацией и маскируйте заполнение в каждом окне. Сравните с равномерным прореживанием по macro-F1, задержке и памяти на прежнем разбиении.",
+        "requires": [["can_choose_encoder", "eq", 1], ["attention_length_priority", "eq", 2]],
+        "preferred_when": [["latency_priority", "eq", 2]],
+        "supports": ["attention_length_priority", "long_motion_priority", "latency_priority"]
+      },
+      {
+        "name": "Пространственно-временной видеотрансформер для RGB",
+        "description": "Для RGB-видео начните с небольших пространственно-временных патчей и компактной конфигурации видеотрансформера с локальным вниманием, например Video Swin. Сохраните выбранную стратегию обучения, фиксируйте длину клипа и учитывайте заполнение. Сравните с более простой моделью по macro-F1, задержке и памяти на прежнем разбиении.",
+        "requires": [["can_choose_encoder", "eq", 1], ["rgb_experiment_ready", "eq", 1], ["latency_priority", "le", 1]],
+        "supports": ["rgb_signal_priority", "video_model_budget_priority", "long_motion_priority"]
+      },
+      {
+        "name": "Лёгкая контрольная модель",
+        "description": "Усредните признаки по реальным кадрам и обучите малый классификатор. Для RGB сначала извлеките покадровые признаки простым экстрактором. Если усреднение теряет важные движения, сравните с небольшой Conv1D или компактным трансформером по macro-F1, задержке и памяти на прежнем разбиении.",
+        "requires": [["can_choose_encoder", "eq", 1], ["sequence_measured", "eq", 1]],
+        "preferred_when": [["light_model_priority", "eq", 2], ["latency_priority", "eq", 2]],
+        "supports": ["light_model_priority", "latency_priority"]
+      },
+      {
+        "name": "Сначала определить вход модели",
+        "description": "Выберите исходное представление и подготовьте несколько типичных роликов. Измерьте длину последовательностей и количество пропусков, задайте способ дополнения и маску, затем повторите консультацию с известной длиной.",
+        "requires": [["can_choose_encoder", "eq", 1], ["input_preparation_priority", "eq", 2]],
+        "supports": ["input_preparation_priority"]
+      }
+    ]
+  }
+}
