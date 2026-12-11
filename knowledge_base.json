@@ -88,11 +88,11 @@
       "ask": ["source_count"]
     },
     {
-      "when": [["goal", "eq", "joint"], ["source_count", "ge", 1]],
+      "when": [["goal", "eq", "joint"], ["source_count", 1]],
       "ask": ["joint_protocol"]
     },
     {
-      "when": [["source_count", "ge", 1]],
+      "when": [["source_count", 1]],
       "repeat": "source_count",
       "ask": ["source_name", "source_use", "source_domain"]
     }
