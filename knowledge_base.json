@@ -23,28 +23,12 @@
       }
     },
     "target_split": {
-      "text": "Как подготовлены целевые обучающая, валидационная и тестовая выборки?",
+      "text": "Готовы ли обучающая, валидационная и тестовая выборки целевого датасета?",
       "choices": {
-        "verified": "Есть три выборки, исполнители между ними не пересекаются",
-        "shared_signers": "Хотя бы один исполнитель есть в нескольких выборках",
-        "missing": "Хотя бы одна выборка отсутствует или выделена случайно по роликам",
-        "unknown": "Пока неизвестно"
-      }
-    },
-    "target_overlap": {
-      "text": "Проверено ли отсутствие копий и производных одного ролика в разных целевых выборках?",
-      "choices": {
-        "clean": "Да, пересечений не обнаружено",
-        "possible": "Есть пересечения или обоснованные подозрения",
+        "verified": "Все классы представлены в трёх выборках. Записи, их копии и производные, а также исполнители не пересекаются",
+        "overlap": "Исполнители или записи пересекаются между выборками",
+        "missing": "Не хватает выборки или в ней отсутствуют классы",
         "unknown": "Проверка ещё не завершена"
-      }
-    },
-    "target_coverage": {
-      "text": "Представлен ли каждый целевой класс в обучении, валидации и тесте?",
-      "choices": {
-        "verified": "Да, покрытие классов проверено во всех трёх выборках",
-        "issues": "Нет, некоторых классов в отдельных выборках нет",
-        "unknown": "Пока неизвестно"
       }
     },
     "target_input": {
@@ -53,7 +37,8 @@
         "verified": "Да, видимость жестов и пригодность формата проверены",
         "issues": "Нет, качество или представление нужно исправить",
         "unknown": "Пока неизвестно"
-      }
+      },
+      "when": [["target_split", "eq", "verified"]]
     },
     "target_classes": {
       "text": "Сколько целевых классов включено в эксперимент?",
@@ -69,19 +54,7 @@
         "none": "Возможность обучения пока не подтверждена",
         "head": "Могу обучить только классификационную голову",
         "full": "Могу обучить или дообучить все слои на целевых данных",
-        "extended": "Могу проводить полное обучение, включая предобучение или совместное обучение на нескольких датасетах"
-      }
-    },
-    "time_budget_hours": {
-      "text": "Сколько часов вы готовы выделить на один экспериментальный запуск?",
-      "min": 1
-    },
-    "class_balance": {
-      "text": "Насколько различается число целевых обучающих записей между классами?",
-      "choices": {
-        "similar": "Число записей примерно одинаковое",
-        "imbalanced": "Некоторые классы представлены заметно хуже",
-        "unknown": "Пока неизвестно"
+        "extended": "Хватит ресурсов на полное обучение, включая предобучение или совместное обучение на нескольких датасетах"
       }
     },
     "target_shift": {
@@ -90,13 +63,6 @@
         "similar": "Условия похожи",
         "different": "Есть заметные различия по камере, фону или ракурсу",
         "unknown": "Условия использования ещё неизвестны"
-      }
-    },
-    "repeat_plan": {
-      "text": "Планируете ли вы повторить обучение несколько раз с разными seed?",
-      "choices": {
-        "yes": "Да, одинаковый набор seed для сравниваемых моделей",
-        "no": "Нет, пока планируется один запуск"
       }
     },
     "source_count": {
@@ -123,7 +89,8 @@
         "convertible": "Есть проверенное преобразование к нужному формату",
         "incompatible": "Нет, подходящего преобразования нет",
         "unknown": "Пока неизвестно"
-      }
+      },
+      "when": [["source_use", "eq", "verified"]]
     },
     "source_labels": {
       "text": "Насколько пригодна разметка исходного датасета для обучения?",
@@ -132,24 +99,16 @@
         "different": "Метки проверены, задача отличается и может использовать отдельную голову",
         "unusable": "Метки непригодны или отсутствуют",
         "unknown": "Пока неизвестно"
-      }
+      },
+      "when": [["source_input", "in", ["ready", "convertible"]]]
     },
     "source_domain": {
-      "text": "Насколько условия записи исходного датасета похожи на целевые?",
+      "text": "Достаточно ли похожи условия записи исходного и целевого датасетов?",
       "choices": {
         "close": "Условия похожи, например по ракурсу и качеству записи",
-        "different": "Условия заметно отличаются",
-        "unknown": "Пока неизвестно"
-      }
-    },
-    "source_diversity": {
-      "text": "Насколько разнообразны исполнители и условия записи исходного датасета?",
-      "choices": {
-        "wide": "Много исполнителей и разные условия съёмки",
-        "moderate": "Разнообразие заметно только по одному из двух признаков",
-        "narrow": "Исполнителей мало, условия съёмки похожи",
-        "unknown": "Пока неизвестно"
-      }
+        "different": "Условия различаются или сходство ещё не подтверждено"
+      },
+      "when": [["source_labels", "in", ["comparable", "different"]]]
     },
     "source_preference": {
       "text": "Как вы хотите организовать предобучение, если пригодны несколько датасетов?",
@@ -176,20 +135,13 @@
       }
     },
     "checkpoint_input": {
-      "text": "Совместимы ли готовые веса и энкодер с представлением входа целевых данных?",
+      "text": "Совместимы ли готовые веса со входом модели и проверено ли отсутствие утечки?",
       "choices": {
-        "verified": "Да, архитектура и входное представление проверены",
-        "issues": "Нет, есть неподдерживаемые различия",
-        "unknown": "Пока неизвестно"
-      }
-    },
-    "checkpoint_overlap": {
-      "text": "Подтверждено ли, что в обучении готовой модели не использованы записи и исполнители целевой валидации и теста?",
-      "choices": {
-        "clean": "Да, происхождение весов и состав обучения проверены",
-        "possible": "Есть риск пересечений",
-        "unknown": "Пока неизвестно"
-      }
+        "verified": "Вход совместим. При предобучении не использовались записи и исполнители целевой валидации и теста",
+        "issues": "Формат несовместим или есть риск пересечения с целевыми выборками",
+        "unknown": "Совместимость или происхождение весов ещё не проверены"
+      },
+      "when": [["checkpoint_state", "eq", "ready"]]
     },
     "checkpoint_domain": {
       "text": "Насколько близка исходная задача готовой модели к вашей?",
@@ -197,22 +149,20 @@
         "close": "Распознавание близких по типу жестов в похожих условиях",
         "different": "Различаются тип жестового материала или условия съёмки",
         "unknown": "Пока неизвестно"
-      }
+      },
+      "when": [["checkpoint_input", "eq", "verified"]]
     }
   },
   "dialogue": [
-    { "ask": ["target_name", "goal", "target_labels"] },
     {
-      "when": [["target_labels", "eq", "verified"]],
-      "ask": ["target_split", "target_overlap", "target_coverage", "target_input"]
+      "ask": ["target_name", "goal", "target_labels"]
     },
     {
-      "when": [
-        ["target_split", "eq", "verified"],
-        ["target_overlap", "eq", "clean"],
-        ["target_coverage", "eq", "verified"],
-        ["target_input", "eq", "verified"]
-      ],
+      "when": [["target_labels", "eq", "verified"]],
+      "ask": ["target_split", "target_input"]
+    },
+    {
+      "when": [["target_input", "eq", "verified"]],
       "ask": ["target_classes", "examples_per_class"]
     },
     {
@@ -220,24 +170,16 @@
       "ask": ["train_budget"]
     },
     {
-      "when": [["train_budget", "ne", "none"]],
-      "ask": ["time_budget_hours", "class_balance", "target_shift", "repeat_plan"]
+      "when": [["goal", "ne", "baseline"], ["train_budget", "in", ["full", "extended"]]],
+      "ask": ["target_shift"]
     },
     {
-      "when": [["goal", "eq", "fast"], ["train_budget", "ne", "none"]],
-      "ask": ["checkpoint_state"]
-    },
-    {
-      "when": [["goal", "eq", "fast"], ["checkpoint_state", "eq", "ready"]],
-      "ask": ["checkpoint_input", "checkpoint_overlap", "checkpoint_domain"]
+      "when": [["goal", "eq", "fast"], ["train_budget", "in", ["head", "full", "extended"]]],
+      "ask": ["checkpoint_state", "checkpoint_input", "checkpoint_domain"]
     },
     {
       "when": [["goal", "ne", "baseline"], ["train_budget", "eq", "extended"]],
-      "unless": [
-        ["goal", "eq", "fast"],
-        ["checkpoint_input", "eq", "verified"],
-        ["checkpoint_overlap", "eq", "clean"]
-      ],
+      "unless": [["goal", "eq", "fast"], ["checkpoint_input", "eq", "verified"]],
       "ask": ["source_count"]
     },
     {
@@ -247,19 +189,15 @@
     {
       "when": [["source_count", "ge", 1]],
       "repeat": "source_count",
-      "ask": ["source_name", "source_use", "source_input", "source_labels", "source_domain", "source_diversity"]
+      "ask": ["source_name", "source_use", "source_input", "source_labels", "source_domain"]
     },
     {
       "when": [["goal", "eq", "transfer"], ["source_count", "ge", 2]],
       "ask": ["source_preference"]
     },
     {
-      "when": [["goal", "ne", "baseline"], ["train_budget", "ne", "none"]],
-      "ask": ["checkpoint_state"]
-    },
-    {
-      "when": [["checkpoint_state", "eq", "ready"]],
-      "ask": ["checkpoint_input", "checkpoint_overlap", "checkpoint_domain"]
+      "when": [["goal", "in", ["transfer", "joint"]], ["train_budget", "in", ["head", "full", "extended"]]],
+      "ask": ["checkpoint_state", "checkpoint_input", "checkpoint_domain"]
     }
   ],
   "source_assessment": {
@@ -279,8 +217,7 @@
         "label": "Подтверждена совместимость исходного представления",
         "scored": false,
         "rules": [
-          { "when": [["source_input", "eq", "ready"]], "weight": 1 },
-          { "when": [["source_input", "eq", "convertible"]], "weight": 1 }
+          { "when": [["source_input", "in", ["ready", "convertible"]]], "weight": 1 }
         ]
       },
       {
@@ -288,8 +225,7 @@
         "label": "Проверена пригодность исходной разметки",
         "scored": false,
         "rules": [
-          { "when": [["source_labels", "eq", "comparable"]], "weight": 1 },
-          { "when": [["source_labels", "eq", "different"]], "weight": 1 }
+          { "when": [["source_labels", "in", ["comparable", "different"]]], "weight": 1 }
         ]
       },
       {
@@ -298,19 +234,19 @@
         "scored": false,
         "rules": [
           {
-            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "ready"], ["source_labels", "eq", "comparable"]],
-            "weight": 1
-          },
-          {
-            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "ready"], ["source_labels", "eq", "different"]],
-            "weight": 1
-          },
-          {
-            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "convertible"], ["source_labels", "eq", "comparable"]],
-            "weight": 1
-          },
-          {
-            "when": [["source_use", "eq", "verified"], ["source_input", "eq", "convertible"], ["source_labels", "eq", "different"]],
+            "when": [
+              ["source_use", "eq", "verified"],
+              [
+                "source_input",
+                "in",
+                ["ready", "convertible"]
+              ],
+              [
+                "source_labels",
+                "in",
+                ["comparable", "different"]
+              ]
+            ],
             "weight": 1
           }
         ]
@@ -337,28 +273,23 @@
           { "when": [["source_input", "eq", "ready"]], "weight": 2 },
           { "when": [["source_input", "eq", "convertible"]], "weight": 1 }
         ]
-      },
-      {
-        "id": "source_variety",
-        "label": "Разнообразие исполнителей и условий",
-        "rules": [
-          { "when": [["source_diversity", "eq", "wide"]], "weight": 2 },
-          { "when": [["source_diversity", "eq", "moderate"]], "weight": 1 }
-        ]
       }
     ],
     "issues": [
       {
         "attribute": "source_use_ok",
-        "text": "Подтвердите право использования и отсутствие пересечений с целевой валидацией и тестом."
+        "text": "Подтвердите право использования и отсутствие пересечений с целевой валидацией и тестом.",
+        "question": "source_use"
       },
       {
         "attribute": "source_representation_ok",
-        "text": "Проверьте совместимость входа или подготовьте проверенное преобразование."
+        "text": "Проверьте совместимость входа или подготовьте проверенное преобразование.",
+        "question": "source_input"
       },
       {
         "attribute": "source_annotations_ok",
-        "text": "Подготовьте и проверьте пригодную разметку."
+        "text": "Подготовьте и проверьте пригодную разметку.",
+        "question": "source_labels"
       }
     ]
   },
@@ -372,8 +303,6 @@
           "when": [
             ["target_labels", "eq", "verified"],
             ["target_split", "eq", "verified"],
-            ["target_overlap", "eq", "clean"],
-            ["target_coverage", "eq", "verified"],
             ["target_input", "eq", "verified"],
             ["target_classes", "ge", 2],
             ["examples_per_class", "ge", 1]
@@ -387,9 +316,7 @@
       "label": "Цель эксперимента допускает перенос",
       "scored": false,
       "rules": [
-        { "when": [["goal", "eq", "transfer"]], "weight": 1 },
-        { "when": [["goal", "eq", "joint"]], "weight": 1 },
-        { "when": [["goal", "eq", "fast"]], "weight": 1 }
+        { "when": [["goal", "in", ["transfer", "joint", "fast"]]], "weight": 1 }
       ]
     },
     {
@@ -397,8 +324,7 @@
       "label": "Есть ресурсы для полного обучения на целевых данных",
       "scored": false,
       "rules": [
-        { "when": [["train_budget", "eq", "full"]], "weight": 1 },
-        { "when": [["train_budget", "eq", "extended"]], "weight": 1 }
+        { "when": [["train_budget", "in", ["full", "extended"]]], "weight": 1 }
       ]
     },
     {
@@ -414,9 +340,7 @@
       "label": "Есть ресурсы для обучения линейной головы",
       "scored": false,
       "rules": [
-        { "when": [["train_budget", "eq", "head"]], "weight": 1 },
-        { "when": [["train_budget", "eq", "full"]], "weight": 1 },
-        { "when": [["train_budget", "eq", "extended"]], "weight": 1 }
+        { "when": [["train_budget", "in", ["head", "full", "extended"]]], "weight": 1 }
       ]
     },
     {
@@ -448,10 +372,7 @@
       "label": "Подтверждена пригодность готовых весов",
       "scored": false,
       "rules": [
-        {
-          "when": [["checkpoint_state", "eq", "ready"], ["checkpoint_input", "eq", "verified"], ["checkpoint_overlap", "eq", "clean"]],
-          "weight": 1
-        }
+        { "when": [["checkpoint_state", "eq", "ready"], ["checkpoint_input", "eq", "verified"]], "weight": 1 }
       ]
     },
     {
@@ -535,7 +456,6 @@
       "label": "Быстрая адаптация с обучением только головы",
       "rules": [
         { "when": [["goal", "eq", "fast"]], "weight": 2 },
-        { "when": [["time_budget_hours", "le", 2]], "weight": 2 },
         { "when": [["train_budget", "eq", "head"]], "weight": 2 }
       ]
     },
@@ -544,8 +464,7 @@
       "label": "Настройка всего энкодера на целевых данных",
       "rules": [
         { "when": [["goal", "eq", "transfer"]], "weight": 2 },
-        { "when": [["checkpoint_domain", "eq", "different"]], "weight": 2 },
-        { "when": [["class_balance", "eq", "imbalanced"], ["examples_per_class", "ge", 5]], "weight": 1 }
+        { "when": [["checkpoint_domain", "eq", "different"]], "weight": 2 }
       ]
     },
     {
@@ -557,19 +476,16 @@
       ]
     },
     {
-      "id": "repeated_comparison_priority",
-      "label": "Проверка результата на нескольких запусках",
-      "rules": [
-        { "when": [["repeat_plan", "eq", "yes"]], "weight": 2 },
-        { "when": [["class_balance", "eq", "imbalanced"]], "weight": 1 }
-      ]
-    },
-    {
       "id": "frozen_feature_priority",
       "label": "Проверка фиксированных признаков на небольшом словаре",
       "rules": [
         {
-          "when": [["checkpoint_domain", "eq", "close"], ["target_classes", "ge", 2], ["target_classes", "le", 20], ["examples_per_class", "ge", 10]],
+          "when": [
+            ["checkpoint_domain", "eq", "close"],
+            ["target_classes", "ge", 2],
+            ["target_classes", "le", 20],
+            ["examples_per_class", "ge", 10]
+          ],
           "weight": 2
         }
       ]
@@ -580,7 +496,7 @@
       "name": "Базовое обучение с нуля",
       "description": "Обучите модель на целевых данных со случайной инициализацией. Зафиксируйте разбиения по исполнителям и seed. Используйте macro-F1 на целевом тесте как базовый результат.",
       "requires": [["target_ready", "eq", 1], ["can_train_full", "eq", 1]],
-      "supports": ["baseline_priority", "full_adaptation_priority", "shift_check_priority", "repeated_comparison_priority"]
+      "supports": ["baseline_priority", "full_adaptation_priority", "shift_check_priority"]
     },
     {
       "name": "Предобучение на одном исходном датасете и дообучение",
@@ -588,9 +504,12 @@
       "sources": "best",
       "preferred_when": [["prefers_one_source", "eq", 1]],
       "requires": [
-        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_from_sources", "eq", 1], ["has_usable_source", "eq", 1]
+        ["target_ready", "eq", 1],
+        ["transfer_allowed_by_goal", "eq", 1],
+        ["can_train_from_sources", "eq", 1],
+        ["has_usable_source", "eq", 1]
       ],
-      "supports": ["few_shot_priority", "one_source_priority", "full_adaptation_priority", "repeated_comparison_priority"]
+      "supports": ["few_shot_priority", "one_source_priority", "full_adaptation_priority"]
     },
     {
       "name": "Совместное предобучение на нескольких исходных датасетах и дообучение",
@@ -598,9 +517,12 @@
       "sources": "all",
       "preferred_when": [["prefers_multiple_sources", "eq", 1]],
       "requires": [
-        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_from_sources", "eq", 1], ["has_multiple_sources", "eq", 1]
+        ["target_ready", "eq", 1],
+        ["transfer_allowed_by_goal", "eq", 1],
+        ["can_train_from_sources", "eq", 1],
+        ["has_multiple_sources", "eq", 1]
       ],
-      "supports": ["few_shot_priority", "multi_source_priority", "full_adaptation_priority", "shift_check_priority", "repeated_comparison_priority"]
+      "supports": ["few_shot_priority", "multi_source_priority", "full_adaptation_priority", "shift_check_priority"]
     },
     {
       "name": "Совместное обучение с целевыми данными",
@@ -608,28 +530,28 @@
       "sources": "all",
       "preferred_when": [["joint_training_priority", "eq", 2]],
       "requires": [
-        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_from_sources", "eq", 1], ["has_usable_source", "eq", 1], ["can_train_jointly", "eq", 1]
+        ["target_ready", "eq", 1],
+        ["transfer_allowed_by_goal", "eq", 1],
+        ["can_train_from_sources", "eq", 1],
+        ["has_usable_source", "eq", 1],
+        ["can_train_jointly", "eq", 1]
       ],
-      "supports": ["few_shot_priority", "multi_source_priority", "joint_training_priority", "shift_check_priority", "repeated_comparison_priority"]
+      "supports": ["few_shot_priority", "multi_source_priority", "joint_training_priority", "shift_check_priority"]
     },
     {
       "name": "Дообучение совместимых готовых весов",
       "description": "Загрузите совместимые веса энкодера, установите новую классификационную голову и дообучите всю модель на целевых данных. Сравните macro-F1 целевого теста с обучением с нуля при одинаковых разбиениях и seed.",
       "reuse_encoder": true,
-      "requires": [
-        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_full", "eq", 1], ["ready_checkpoint", "eq", 1]
-      ],
-      "supports": ["few_shot_priority", "checkpoint_priority", "full_adaptation_priority", "shift_check_priority", "repeated_comparison_priority"]
+      "requires": [["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_full", "eq", 1], ["ready_checkpoint", "eq", 1]],
+      "supports": ["few_shot_priority", "checkpoint_priority", "full_adaptation_priority", "shift_check_priority"]
     },
     {
       "name": "Замороженный энкодер и новая линейная голова",
       "description": "Оставьте веса готового совместимого энкодера фиксированными и обучите линейную классификационную голову на целевых данных. Если доступен базовый запуск, сравните macro-F1 целевого теста при одинаковых разбиениях и seed.",
       "reuse_encoder": true,
       "preferred_when": [["prefers_fast_adaptation", "eq", 1]],
-      "requires": [
-        ["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_head", "eq", 1], ["ready_checkpoint", "eq", 1]
-      ],
-      "supports": ["checkpoint_priority", "head_only_priority", "frozen_feature_priority", "repeated_comparison_priority"]
+      "requires": [["target_ready", "eq", 1], ["transfer_allowed_by_goal", "eq", 1], ["can_train_head", "eq", 1], ["ready_checkpoint", "eq", 1]],
+      "supports": ["checkpoint_priority", "head_only_priority", "frozen_feature_priority"]
     },
     {
       "name": "Подготовка данных и ресурсов",
@@ -669,35 +591,42 @@
         }
       },
       "latency_goal": {
-        "text": "Насколько важна низкая задержка при распознавании?",
+        "text": "Есть ли жёсткое ограничение на задержку распознавания?",
         "choices": {
-          "strict": "Очень важна, нужно сократить время одного предсказания",
-          "balanced": "Важны и скорость, и качество",
-          "quality": "Приоритет качества, более долгий вывод допустим"
+          "strict": "Да, одно предсказание должно выполняться быстро",
+          "flexible": "Нет, допустим более медленный вывод"
         }
+      },
+      "time_budget_hours": {
+        "text": "Сколько часов вы готовы выделить на один запуск видеомодели для RGB?",
+        "min": 1
       }
     },
     "dialogue": [
-      { "ask": ["architecture_help"] },
+      {
+        "ask": ["architecture_help"]
+      },
       {
         "when": [["architecture_help", "eq", "yes"], ["reuse_encoder", "eq", false]],
         "ask": ["architecture_input"]
       },
       {
-        "when": [["architecture_input", "eq", "landmarks"]],
-        "ask": ["sequence_length"]
-      },
-      {
-        "when": [["architecture_input", "eq", "embeddings"]],
-        "ask": ["sequence_length"]
-      },
-      {
-        "when": [["architecture_input", "eq", "rgb"]],
+        "when": [["architecture_input", "in", ["landmarks", "embeddings", "rgb"]]],
         "ask": ["sequence_length"]
       },
       {
         "when": [["sequence_length", "ge", 2]],
         "ask": ["motion_pattern", "latency_goal"]
+      },
+      {
+        "when": [
+          ["architecture_input", "eq", "rgb"],
+          ["sequence_length", "ge", 2],
+          ["latency_goal", "eq", "flexible"],
+          ["train_budget", "eq", "extended"],
+          ["examples_per_class", "ge", 10]
+        ],
+        "ask": ["time_budget_hours"]
       }
     ],
     "attributes": [
@@ -722,8 +651,7 @@
         "label": "Подготовлена последовательность векторов для временного энкодера",
         "scored": false,
         "rules": [
-          { "when": [["architecture_input", "eq", "landmarks"], ["sequence_length", "ge", 2]], "weight": 1 },
-          { "when": [["architecture_input", "eq", "embeddings"], ["sequence_length", "ge", 2]], "weight": 1 }
+          { "when": [["architecture_input", "in", ["landmarks", "embeddings"]], ["sequence_length", "ge", 2]], "weight": 1 }
         ]
       },
       {
@@ -805,7 +733,7 @@
           { "when": [["sequence_length", "eq", 1]], "weight": 2 },
           { "when": [["sequence_length", "ge", 1], ["examples_per_class", "le", 5]], "weight": 2 },
           { "when": [["sequence_length", "ge", 1], ["train_budget", "eq", "full"]], "weight": 1 },
-          { "when": [["sequence_length", "ge", 1], ["time_budget_hours", "le", 2]], "weight": 2 },
+          { "when": [["sequence_length", "ge", 1], ["time_budget_hours", "le", 2], ["architecture_input", "eq", "rgb"]], "weight": 2 },
           { "when": [["architecture_input", "eq", "rgb"], ["sequence_length", "ge", 1], ["examples_per_class", "le", 9]], "weight": 1 },
           { "when": [["architecture_input", "eq", "rgb"], ["sequence_length", "ge", 1], ["time_budget_hours", "le", 3]], "weight": 1 }
         ]
@@ -821,10 +749,7 @@
         "id": "video_model_budget_priority",
         "label": "Ресурсы для пространственно-временной модели",
         "rules": [
-          {
-            "when": [["architecture_input", "eq", "rgb"], ["train_budget", "eq", "extended"]],
-            "weight": 1
-          },
+          { "when": [["architecture_input", "eq", "rgb"], ["train_budget", "eq", "extended"]], "weight": 1 },
           {
             "when": [["architecture_input", "eq", "rgb"], ["time_budget_hours", "ge", 4], ["examples_per_class", "ge", 10]],
             "weight": 2

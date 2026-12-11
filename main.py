@@ -8,7 +8,13 @@ from pathlib import Path
 
 
 # Обозначения операций в правилах JSON и их реализация в Python.
-COMPARISONS = {"eq": operator.eq, "ne": operator.ne, "ge": operator.ge, "le": operator.le}
+COMPARISONS = {
+    "eq": operator.eq,
+    "ne": operator.ne,
+    "ge": operator.ge,
+    "le": operator.le,
+    "in": lambda value, choices: value in choices,
+}
 
 
 def conditions_match(conditions, facts):
@@ -71,10 +77,11 @@ def ask_question(question, number):
 def ask_group(parameters, questions, answers, asked_count):
     """Заполняем один набор ответов по списку вопросов из базы знаний."""
     for parameter in parameters:
-        # Каждый параметр заполняем один раз в пределах текущего набора.
-        if parameter not in answers:
+        # Условие отдельного вопроса может опираться на ответы о текущем источнике.
+        question = questions[parameter]
+        if parameter not in answers and conditions_match(question.get("when", []), answers):
             asked_count += 1
-            answers[parameter] = ask_question(questions[parameter], asked_count)
+            answers[parameter] = ask_question(question, asked_count)
     return asked_count
 
 
@@ -132,9 +139,11 @@ def assess_sources(config, datasets, target_name):
         name_key = " ".join(name.split()).casefold()
         values = infer_priorities(config["attributes"], facts)
 
-        # Объясняем, какие проверки данных ещё требуются.
+        # Для сокращённого опроса объясняем только проверки, по которым был ответ.
         issues = [
-            item["text"] for item in config.get("issues", []) if not values[item["attribute"]]
+            item["text"]
+            for item in config.get("issues", [])
+            if not values[item["attribute"]] and ("question" not in item or item["question"] in facts)
         ]
         repeated_name = name_key in known_names
         if repeated_name:
@@ -184,28 +193,22 @@ def matches_preference(strategy, priorities):
 
 def select_recommendation(recommendations, priorities):
     """Этап A → O. Выбираем применимую стратегию с наибольшим баллом."""
-    # Условия применимости проверяем по атрибутам, выведенным из ответов.
-    candidates = [
-        strategy
+    # Сравниваем только допустимые планы. Явное предпочтение важнее суммы весов.
+    candidates = (
+        (
+            matches_preference(strategy, priorities),
+            sum(priorities[key] for key in strategy["supports"]),
+            strategy,
+        )
         for strategy in recommendations
         if conditions_match(strategy.get("requires", []), priorities)
-    ]
-    if not candidates:
+    )
+    # max сохраняет порядок базы при равенстве предпочтения и суммы.
+    best = max(candidates, key=lambda candidate: candidate[:2], default=None)
+    if best is None:
         raise ValueError("в базе знаний нет применимых стратегий")
-
-    # Явный выбор режима учитываем только среди применимых стратегий.
-    preferred = [strategy for strategy in candidates if matches_preference(strategy, priorities)]
-    if preferred:
-        candidates = preferred
-
-    # Учитываем только оцениваемые свойства из профиля каждой стратегии.
-    scores = [
-        sum(priorities[attribute_id] for attribute_id in strategy["supports"])
-        for strategy in candidates
-    ]
-    # При равенстве баллов берём первую из лидирующих стратегий в базе знаний.
-    best_index = scores.index(max(scores))
-    return candidates[best_index], scores[best_index]
+    _, score, strategy = best
+    return strategy, score
 
 
 def show_criteria(profile, score, attributes, priorities):
