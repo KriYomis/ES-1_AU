@@ -13,7 +13,6 @@ COMPARISONS = {"eq": operator.eq, "ne": operator.ne, "ge": operator.ge, "le": op
 
 def conditions_match(conditions, facts):
     """Проверяем условия по ответам или по уже выведенным атрибутам."""
-    # Условие с неизвестным значением не срабатывает.
     return all(
         key in facts and COMPARISONS[comparison](facts[key], value)
         for key, comparison, value in conditions
@@ -22,7 +21,6 @@ def conditions_match(conditions, facts):
 
 def read_integer(prompt, minimum, maximum=None):
     """Повторяем ввод, пока пользователь не введёт целое число в диапазоне."""
-    # Пустой диапазон в базе знаний делает корректный ответ невозможным.
     if maximum is not None and minimum > maximum:
         raise ValueError(f"нижняя граница {minimum} больше верхней {maximum}")
 
